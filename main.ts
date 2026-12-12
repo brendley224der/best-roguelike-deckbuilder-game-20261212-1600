@@ -22,6 +22,15 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Thornvault hand-in: fail loudly before copying anything if the playable page is missing,
+// so a broken tree never produces a half-empty dossier for the judge.
+const thornvaultIndex = join(here, 'game', 'index.html');
+if (!existsSync(thornvaultIndex)) {
+  console.error('Thornvault: game/index.html is missing; nothing was handed in.');
+  process.exit(1);
+}
+console.log('Thornvault: packing the deckbuilder, its screenshots and its dossier.');
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
